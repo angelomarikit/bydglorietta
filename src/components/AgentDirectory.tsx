@@ -11,7 +11,7 @@ const positions = [
   "Sales Agent",
 ];
 
-function agentLabel(fullName: string) {
+export function agentLabel(fullName: string) {
   const trimmed = fullName.trim();
   const position = positions.find((item) => trimmed.toLowerCase().endsWith(item.toLowerCase()));
   if (!position) return { name: trimmed, position: "" };

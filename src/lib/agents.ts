@@ -292,6 +292,12 @@ export async function listAgents() {
   return ((data as AgentRow[] | null) ?? []).map(mapManaged);
 }
 
+export async function reorderAgents(pageKeys: string[]) {
+  const client = requireClient();
+  const { error } = await client.rpc("reorder_sales_agents", { page_keys: pageKeys });
+  if (error) throw new Error("The sales team order could not be saved. Run the sales team order SQL, then try again.");
+}
+
 export async function getManagedAgent(pageKey: string) {
   const client = requireClient();
   const { data, error } = await client.rpc("get_managed_agent", { page_key: pageKey });

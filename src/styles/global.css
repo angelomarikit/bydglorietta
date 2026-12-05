@@ -2670,6 +2670,30 @@ p {
   margin-bottom: 0;
 }
 
+.agent-order-note {
+  margin: 0 0 16px;
+}
+
+.agent-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.agent-order .agent-directory-card {
+  width: 180px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.agent-order .agent-directory-card.dragging {
+  cursor: grabbing;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .agent-list {
   display: grid;
   gap: 16px;
