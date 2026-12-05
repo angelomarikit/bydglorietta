@@ -10,10 +10,11 @@ export function AgentsPage() {
   const [loading, setLoading] = useState(true);
 
   const [savingOrder, setSavingOrder] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
   const dragging = useRef<number | null>(null);
   const latest = useRef<ManagedAgent[]>([]);
   const startKeys = useRef<string[]>([]);
+  const board = useRef<HTMLDivElement>(null);
 
   async function refresh() {
     setLoading(true);
@@ -41,32 +42,50 @@ export function AgentsPage() {
     next.splice(toIndex, 0, moved);
     latest.current = next;
     dragging.current = toIndex;
-    setActiveIndex(toIndex);
+    setActiveKey(latest.current[toIndex]?.pageIdentifier ?? null);
     setAgents(next);
   }
 
-  function startDrag(event: PointerEvent<HTMLElement>, index: number) {
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || savingOrder) return;
+    const card = (event.target as HTMLElement).closest<HTMLElement>("[data-key]");
+    const key = card?.dataset.key;
+    if (!key) return;
+    const index = latest.current.findIndex((agent) => agent.pageIdentifier === key);
+    if (index < 0) return;
     dragging.current = index;
     startKeys.current = latest.current.map((agent) => agent.pageIdentifier);
     event.currentTarget.setPointerCapture(event.pointerId);
-    setActiveIndex(index);
+    setActiveKey(key);
   }
 
-  function dragOver(event: PointerEvent<HTMLElement>) {
-    if (dragging.current === null) return;
-    const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-key]");
-    const key = hit?.dataset.key;
-    if (!key) return;
-    const toIndex = latest.current.findIndex((agent) => agent.pageIdentifier === key);
-    if (toIndex >= 0) moveAgent(toIndex);
+  function dragOver(event: PointerEvent<HTMLDivElement>) {
+    if (dragging.current === null || !board.current) return;
+    const cards = [...board.current.querySelectorAll<HTMLElement>("[data-key]")];
+    let closestIndex = -1;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    cards.forEach((card, index) => {
+      if (index === dragging.current) return;
+      const rect = card.getBoundingClientRect();
+      const x = event.clientX;
+      const y = event.clientY;
+      const withinX = x >= rect.left - 36 && x <= rect.right + 36;
+      const withinY = y >= rect.top - 28 && y <= rect.bottom + 72;
+      if (!withinX || !withinY) return;
+      const distance = Math.abs(x - (rect.left + rect.width / 2)) + Math.abs(y - (rect.top + rect.height / 2)) * 0.2;
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+    if (closestIndex >= 0) moveAgent(closestIndex);
   }
 
   async function finishDrag() {
     if (dragging.current === null) return;
     const changed = latest.current.map((agent) => agent.pageIdentifier).join("|") !== startKeys.current.join("|");
     dragging.current = null;
-    setActiveIndex(null);
+    setActiveKey(null);
     if (!changed) return;
     setSavingOrder(true);
     setError("");
@@ -131,23 +150,27 @@ export function AgentsPage() {
         <p>No sales agents yet.</p>
       ) : (
         <>
-          <p className="muted agent-order-note">Drag a portrait to change the order on the sales team.</p>
-          <div className="agent-order">
-            {agents.map((agent, index) => {
+          <p className="muted agent-order-note">Hold any part of a portrait, including the name, and drag it sideways.</p>
+          <div
+            className="agent-order"
+            ref={board}
+            onPointerDown={startDrag}
+            onPointerMove={dragOver}
+            onPointerUp={finishDrag}
+            onPointerCancel={finishDrag}
+          >
+            {agents.map((agent) => {
               const label = agentLabel(agent.fullName);
               return (
                 <div
                   key={agent.pageIdentifier}
-                  className={activeIndex === index ? "agent-directory-card dragging" : "agent-directory-card"}
+                  className={activeKey === agent.pageIdentifier ? "agent-directory-card dragging" : "agent-directory-card"}
                   data-key={agent.pageIdentifier}
                   role="button"
                   tabIndex={0}
                   aria-label={`Move ${agent.fullName}`}
-                  onPointerDown={(event) => startDrag(event, index)}
-                  onPointerMove={dragOver}
-                  onPointerUp={finishDrag}
-                  onPointerCancel={finishDrag}
                 >
+                  <span className="drag-hint">Drag</span>
                   {agent.photoUrl ? (
                     <img src={agent.photoUrl} alt="" draggable={false} />
                   ) : (
