@@ -18,7 +18,7 @@ export const websiteCopy = {
     testDrive: "Request a test drive",
     keyVisual: "",
     showcaseEyebrow: "Sealion 6",
-    showcaseTitle: "Compact SUV from",
+    showcaseTitle: "Compact SUV Starts at",
     showcasePrice: "₱1,548,000",
     techTitle: "Blade Battery, Super DM-i, and DiPilot on Premium",
     techBody:

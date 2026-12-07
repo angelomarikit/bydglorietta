@@ -18,7 +18,7 @@ import { storedImage } from "../lib/website";
 
 function showcaseHeading(title: string, price: string) {
   const amount = price.trim();
-  const words = title.replace(/\s*₱[\d,]+/g, "").replace(/\s+/g, " ").trim();
+  const words = title.replace(/\s*₱[\d,]+/g, "").replace(/\s+/g, " ").trim().replace(/\bfrom$/i, "Starts at");
   if (!amount) return words;
   return `${words} ${amount}`.trim();
 }
