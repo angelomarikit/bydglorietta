@@ -16,6 +16,13 @@ import { cabinFrames, photos, posts, ratios, sealion360 } from "../data/content"
 import { useWebsite } from "../components/website-context";
 import { storedImage } from "../lib/website";
 
+function showcaseHeading(title: string, price: string) {
+  const amount = price.trim();
+  const words = title.replace(/\s*₱[\d,]+/g, "").replace(/\s+/g, " ").trim();
+  if (!amount) return words;
+  return `${words} ${amount}`.trim();
+}
+
 export function HomePage() {
   const { copy } = useWebsite();
   const home = copy.home;
@@ -122,7 +129,7 @@ export function HomePage() {
       <Vehicle360ScrollShowcase
         frames={sealion360}
         eyebrow={home.showcaseEyebrow}
-        title={home.showcaseTitle}
+        title={showcaseHeading(home.showcaseTitle, home.showcasePrice)}
       />
       <CabinMarquee frames={cabinFrames} />
       {agent && (
