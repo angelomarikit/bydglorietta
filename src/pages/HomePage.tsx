@@ -105,9 +105,9 @@ export function HomePage() {
               </h3>
               <p>{home.priceLine}</p>
             </div>
-            <Link className="btn gold" to="/contact">
+            <InquiryLink className="btn gold" to="/contact">
               Request for Quotation
-            </Link>
+            </InquiryLink>
             </div>
           </Reveal>
         </div>
@@ -134,9 +134,9 @@ export function HomePage() {
       <CabinMarquee frames={cabinFrames} />
       {agent && (
         <div className="section-cta">
-          <Link className="btn gold" to="/contact">
+          <InquiryLink className="btn gold" to="/contact">
             Request for Quotation
-          </Link>
+          </InquiryLink>
         </div>
       )}
 
