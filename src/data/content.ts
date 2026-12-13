@@ -34,6 +34,9 @@ export const photos = {
   logoWhite: "/assets/logos/byd-logo-white.png",
   acmobility: "/assets/logos/acmobility-logo-full-color.png",
   acmobilityWhite: "/assets/logos/acmobility-logo-white.png",
+  serviceContact: "/assets/service/byd-contact-center.jpg",
+  serviceSupport: "/assets/service/byd-contact-center-support.jpg",
+  serviceQr: "/assets/service/service-center-qr.png",
 } as const;
 
 export const cabinFrames = [
